@@ -1,4 +1,4 @@
-module example.com/pacotes-em-go
+module github.com/10vitor/sistema-bancario
 
 go 1.27.4
 

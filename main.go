@@ -2,11 +2,16 @@ package main
 
 import (
 	"fmt"
-	"example.com/pacotes-em-go/account"
+	"github.com/10vitor/sistema-bancario/account"
 	"github.com/google/uuid"
+	"net/http"
+	"github.com/10vitor/sistema-bancario/handler"
+	"log"
 )
 
 func main() {
+	http.HandleFunc("/accounts", handler.AccountsHandler)
+
 	account1 := account.BankAccount{
 		Name:    "Vitor",
 		Balance: 1000,
@@ -17,6 +22,11 @@ func main() {
 		Name:    "Gabriel",
 		Balance: 500,
 		ID :      uuid.NewString(),
+	}
+
+	accounts := []*account.BankAccount{
+		&account1,
+		&account2,
 	}
 
 	//account1.ShowBalance()
@@ -40,4 +50,5 @@ func main() {
 
 	//fmt.Println("Saldo final:", account1.Balance)
 
+	log.Fatal(http.ListenAndServe(":8080", nil))
 }
