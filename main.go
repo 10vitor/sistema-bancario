@@ -1,125 +1,43 @@
 package main
 
 import (
-	"net/http"
 	"fmt"
-	"encoding/json"
-	"strconv"
+	"example.com/pacotes-em-go/account"
+	"github.com/google/uuid"
 )
 
-type Account struct {
-	Name    string  `json:"name"`
-	Number  int     `json:"number"`
-	Balance int     `json:"balance"`
-}
-
-type Deposit struct {
-	Amount int `json:"amount"`
-}
-
-type Withdrawal struct {
-	Amount int `json:"amount"`
-}
-
 func main() {
-	var accounts []Account
-	http.HandleFunc("/accounts", func(w http.ResponseWriter, r *http.Request) {
-
-	if r.Method == http.MethodGet {
-		fmt.Println("Recebendo uma requisição GET")
-		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(accounts)
-
-	} else if r.Method == http.MethodPost {
-		fmt.Println("Recebendo uma requisição POST")
-
-		var account Account
-		err := json.NewDecoder(r.Body).Decode(&account)
-
-		if err != nil {
-			http.Error(w, err.Error(), http.StatusBadRequest)
-			return
-		}
-
-		accounts = append(accounts, account)
-
-		w.Header().Set("Content-Type", "application/json")
-		w.WriteHeader(http.StatusCreated)
-		json.NewEncoder(w).Encode(account)
-
-	} else {
-		w.WriteHeader(http.StatusMethodNotAllowed)
-		w.Write([]byte("Método não permitido"))
+	account1 := account.BankAccount{
+		Name:    "Vitor",
+		Balance: 1000,
+		ID :      uuid.NewString(),
+	}
+	
+	account2 := account.BankAccount{
+		Name:    "Gabriel",
+		Balance: 500,
+		ID :      uuid.NewString(),
 	}
 
-	})
+	//account1.ShowBalance()
 
-	http.HandleFunc("GET /accounts/{number}", func(w http.ResponseWriter, r *http.Request) {
-		numero, err := strconv.Atoi(r.PathValue("number"))
+	fmt.Println("ID antes:", account1.ID)
 
-	if err != nil {
-    	http.Error(w, "Número da conta inválido", http.StatusBadRequest)
-    	return
-}
-	for _, account := range accounts {
-		if account.Number == numero {
-			w.Header().Set("Content-Type", "application/json")
-			json.NewEncoder(w).Encode(account)
-			return
-		}
-	}
+	account1.Deposit(500)
+	
+	fmt.Println("ID depois:", account1.ID)
 
-	http.Error(w, "Conta não encontrada", http.StatusNotFound)
+	//account1.Withdraw(300)
+	//account1.ShowBalance()
 
-})
+	account1.Transfer(&account2, 500)
+	fmt.Println("Tranferência de 500 da conta 1 para a conta 2 realizada com sucesso.")
+	fmt.Println("Saldo final da conta 1:", account1.Balance)
+	fmt.Println("Saldo final da conta 2:", account2.Balance)
 
-	http.HandleFunc("POST /accounts/{number}/deposit", func(w http.ResponseWriter, r *http.Request) {
-		numero, err := strconv.Atoi(r.PathValue("number"))
+	fmt.Println("ID de Vitor:", account1.ID)
+	fmt.Println("ID de Gabriel:", account2.ID)
 
-		if err != nil {
-    		http.Error(w, "Número da conta inválido", http.StatusBadRequest)
-    		return
-	}
-		for i, account := range accounts {
-			if account.Number == numero {
-				var deposit Deposit
-				err := json.NewDecoder(r.Body).Decode(&deposit)
+	//fmt.Println("Saldo final:", account1.Balance)
 
-				if err != nil {
-    				http.Error(w, "Dados do depósito inválidos", http.StatusBadRequest)
-    				return
-				}
-
-				if deposit.Amount <= 0 {
-    				http.Error(w, "O valor do depósito deve ser maior que zero", http.StatusBadRequest)
-    				return
-				}
-
-				accounts[i].Balance += deposit.Amount
-				w.Header().Set("Content-Type", "application/json")
-				w.WriteHeader(http.StatusOK)
-				json.NewEncoder(w).Encode(accounts[i])
-				return
-
-		}
-	}
-
-	http.Error(w, "Conta não encontrada", http.StatusNotFound)
-
-	})
-
-	http.HandleFunc("POST /accounts/{number}/withdraw", func(w http.ResponseWriter, r *http.Request) {
-		numero, err := strconv.Atoi(r.PathValue("number"))
-
-		if err != nil {
-    		http.Error(w, "Número da conta inválido", http.StatusBadRequest)
-    		return
-	}
-		for i, account := range accounts {
-    		if account.Number == numero {
-    	}
-	}
-})
-
-	http.ListenAndServe(":8080", nil)
 }
