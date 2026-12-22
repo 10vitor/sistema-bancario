@@ -1,0 +1,43 @@
+package main
+
+import (
+	"fmt"
+	"example.com/pacotes-em-go/account"
+	"github.com/google/uuid"
+)
+
+func main() {
+	account1 := account.BankAccount{
+		Name:    "Vitor",
+		Balance: 1000,
+		ID :      uuid.NewString(),
+	}
+	
+	account2 := account.BankAccount{
+		Name:    "Gabriel",
+		Balance: 500,
+		ID :      uuid.NewString(),
+	}
+
+	//account1.ShowBalance()
+
+	fmt.Println("ID antes:", account1.ID)
+
+	account1.Deposit(500)
+	
+	fmt.Println("ID depois:", account1.ID)
+
+	//account1.Withdraw(300)
+	//account1.ShowBalance()
+
+	account1.Transfer(&account2, 500)
+	fmt.Println("Tranferência de 500 da conta 1 para a conta 2 realizada com sucesso.")
+	fmt.Println("Saldo final da conta 1:", account1.Balance)
+	fmt.Println("Saldo final da conta 2:", account2.Balance)
+
+	fmt.Println("ID de Vitor:", account1.ID)
+	fmt.Println("ID de Gabriel:", account2.ID)
+
+	//fmt.Println("Saldo final:", account1.Balance)
+
+}
