@@ -10,8 +10,6 @@ import (
 )
 
 func main() {
-	http.HandleFunc("/accounts", handler.AccountsHandler)
-
 	account1 := account.BankAccount{
 		Name:    "Vitor",
 		Balance: 1000,
@@ -28,6 +26,8 @@ func main() {
 		&account1,
 		&account2,
 	}
+
+	http.HandleFunc("/accounts", handler.AccountsHandler(accounts))
 
 	//account1.ShowBalance()
 
