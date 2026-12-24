@@ -3,9 +3,9 @@ package account
 import "fmt"
 
 type BankAccount struct {
-	Name    string
-	Balance float64
-	ID 		string
+	Name    string	`json:"name"`
+	Balance float64	`json:"balance"`
+	ID 		string	`json:"id"`
 }
 
 func (account *BankAccount) Deposit(amount float64) {
