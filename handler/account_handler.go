@@ -17,15 +17,16 @@ func AccountsHandler(accounts []*account.BankAccount) http.HandlerFunc {
 		return
 	}
 
+	
 
 	w.Header().Set("Content-Type", "application/json")
 
-
+	// LISTAR CONTAS
 	switch r.Method {
 	case http.MethodGet:
-	// LISTAR CONTAS
 		json.NewEncoder(w).Encode(accounts)
-	
+
+	// CRIAR CONTAS
 	case http.MethodPost:
 	var newAccount account.BankAccount
 
@@ -36,10 +37,40 @@ func AccountsHandler(accounts []*account.BankAccount) http.HandlerFunc {
     	return
 	}
 
+	if newAccount.Name == "" || newAccount.Balance < 0 {
+		http.Error(w, "Dados da conta inválidos", http.StatusBadRequest)
+		return
+	}
+
 	newAccount.ID = uuid.NewString()
 
-	// CRIAR CONTAS
+	accounts = append(accounts, &newAccount)
+
+	w.WriteHeader(http.StatusCreated)
+	json.NewEncoder(w).Encode(newAccount)
 
 	}
 }
 }
+
+func AccountByIDHandler(accounts []*account.BankAccount) http.HandlerFunc {
+    return func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodGet {
+			http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+			return
+		}
+
+	id := r.PathValue("id")
+
+		for _, acc := range accounts {
+			if acc.ID == id {
+				w.Header().Set("Content-Type", "application/json")
+				json.NewEncoder(w).Encode(acc)
+				return
+				}
+			}
+
+			http.Error(w, "Conta não encontrada", http.StatusNotFound)	
+			
+		}
+    }
