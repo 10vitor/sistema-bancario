@@ -27,7 +27,10 @@ func main() {
 		&account2,
 	}
 
-	http.HandleFunc("/accounts", handler.AccountsHandler(accounts))
+	http.HandleFunc("/accounts", handler.AccountsHandler(&accounts))
+
+	http.HandleFunc("/accounts/{id}", handler.AccountByIDHandler(&accounts))
+	
 
 	//account1.ShowBalance()
 

@@ -9,7 +9,7 @@ import (
 )
 	
 
-func AccountsHandler(accounts []*account.BankAccount) http.HandlerFunc {
+func AccountsHandler(accounts *[]*account.BankAccount) http.HandlerFunc {
     return func(w http.ResponseWriter, r *http.Request) {
 
 	if r.Method != http.MethodGet && r.Method != http.MethodPost {
@@ -24,7 +24,7 @@ func AccountsHandler(accounts []*account.BankAccount) http.HandlerFunc {
 	// LISTAR CONTAS
 	switch r.Method {
 	case http.MethodGet:
-		json.NewEncoder(w).Encode(accounts)
+		json.NewEncoder(w).Encode(*accounts)
 
 	// CRIAR CONTAS
 	case http.MethodPost:
@@ -44,7 +44,7 @@ func AccountsHandler(accounts []*account.BankAccount) http.HandlerFunc {
 
 	newAccount.ID = uuid.NewString()
 
-	accounts = append(accounts, &newAccount)
+	*accounts = append(*accounts, &newAccount)
 
 	w.WriteHeader(http.StatusCreated)
 	json.NewEncoder(w).Encode(newAccount)
@@ -53,7 +53,7 @@ func AccountsHandler(accounts []*account.BankAccount) http.HandlerFunc {
 }
 }
 
-func AccountByIDHandler(accounts []*account.BankAccount) http.HandlerFunc {
+func AccountByIDHandler(accounts *[]*account.BankAccount) http.HandlerFunc {
     return func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodGet {
 			http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
@@ -62,7 +62,7 @@ func AccountByIDHandler(accounts []*account.BankAccount) http.HandlerFunc {
 
 	id := r.PathValue("id")
 
-		for _, acc := range accounts {
+		for _, acc := range *accounts {
 			if acc.ID == id {
 				w.Header().Set("Content-Type", "application/json")
 				json.NewEncoder(w).Encode(acc)
@@ -74,3 +74,19 @@ func AccountByIDHandler(accounts []*account.BankAccount) http.HandlerFunc {
 			
 		}
     }
+func DepositHandler(accounts *[]*account.BankAccount) http.HandlerFunc {
+    return func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost {
+			http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+			return
+		}
+		
+		id := r.PathValue("id")
+
+		for _, acc := range *accounts {
+			if acc.ID == id {
+
+			}
+		}
+    }
+}
