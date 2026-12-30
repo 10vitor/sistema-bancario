@@ -30,8 +30,11 @@ func main() {
 	http.HandleFunc("/accounts", handler.AccountsHandler(&accounts))
 
 	http.HandleFunc("/accounts/{id}", handler.AccountByIDHandler(&accounts))
-	
 
+	http.HandleFunc("/accounts/{id}/deposit", handler.DepositHandler(&accounts))
+	
+	http.HandleFunc("/accounts/{id}/withdraw", handler.WithdrawHandler(&accounts))
+	
 	//account1.ShowBalance()
 
 	fmt.Println("ID antes:", account1.ID)

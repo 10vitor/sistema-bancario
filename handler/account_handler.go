@@ -49,8 +49,8 @@ func AccountsHandler(accounts *[]*account.BankAccount) http.HandlerFunc {
 	w.WriteHeader(http.StatusCreated)
 	json.NewEncoder(w).Encode(newAccount)
 
+		}
 	}
-}
 }
 
 func AccountByIDHandler(accounts *[]*account.BankAccount) http.HandlerFunc {
@@ -71,9 +71,9 @@ func AccountByIDHandler(accounts *[]*account.BankAccount) http.HandlerFunc {
 			}
 
 			http.Error(w, "Conta não encontrada", http.StatusNotFound)	
-			
-		}
-    }
+	}
+}
+
 func DepositHandler(accounts *[]*account.BankAccount) http.HandlerFunc {
     return func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodPost {
@@ -85,8 +85,70 @@ func DepositHandler(accounts *[]*account.BankAccount) http.HandlerFunc {
 
 		for _, acc := range *accounts {
 			if acc.ID == id {
+				var request struct {
+					Amount float64 `json:"amount"`
+				}
 
+				if err := json.NewDecoder(r.Body).Decode(&request); err != nil {
+				http.Error(w, "JSON inválido", http.StatusBadRequest)
+    			return
+				}
+
+				if request.Amount <= 0 {
+    			http.Error(w, "Valor do depósito inválido", http.StatusBadRequest)
+    			return
+				}
+				
+				acc.Deposit(request.Amount)
+
+				w.Header().Set("Content-Type", "application/json")
+				json.NewEncoder(w).Encode(acc)
+				return
 			}
 		}
+    }
+}
+
+func WithdrawHandler(accounts *[]*account.BankAccount) http.HandlerFunc {
+    return func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost {
+    	http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+    	return
+		}
+		id := r.PathValue("id")
+
+		for _, acc := range *accounts {
+			if acc.ID == id {
+				var request struct {
+    				Amount float64 `json:"amount"`
+				}
+
+				if err := json.NewDecoder(r.Body).Decode(&request); err != nil {
+    			http.Error(w, "JSON inválido", http.StatusBadRequest)
+    			return
+
+				}
+
+				if request.Amount <= 0 {
+    			http.Error(w, "Valor do saque inválido", http.StatusBadRequest)
+    			return
+
+				}
+
+				if request.Amount > acc.Balance {
+    			http.Error(w, "Saldo insuficiente", http.StatusBadRequest)
+    			return
+				}
+
+				acc.Withdraw(request.Amount)
+
+				w.Header().Set("Content-Type", "application/json")
+				json.NewEncoder(w).Encode(acc)
+				return
+			}
+		}
+
+		http.Error(w, "Conta não encontrada", http.StatusNotFound)
+
     }
 }
